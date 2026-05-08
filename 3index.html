@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Drawing Pad</title>
+    <style>
+        :root { --bg: #f0f2f5; --panel: #ffffff; --primary: #4f46e5; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
+        .toolbar { background: var(--panel); padding: 15px 25px; margin-top: 20px; border-radius: 50px; display: flex; gap: 20px; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 10; }
+        canvas { background: white; margin-top: 20px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.05); cursor: crosshair; touch-action: none; }
+        input[type="color"] { border: none; width: 35px; height: 35px; cursor: pointer; background: none; }
+        input[type="range"] { cursor: pointer; }
+        button { padding: 8px 15px; border: none; border-radius: 20px; background: #fee2e2; color: #ef4444; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #ef4444; color: white; }
+        .save-btn { background: #dcfce7; color: #16a34a; }
+        .save-btn:hover { background: #16a34a; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <input type="color" id="colorPicker" value="#4f46e5">
+    <input type="range" id="lineWidth" min="1" max="20" value="5">
+    <button onclick="clearCanvas()">Tozalash</button>
+    <button class="save-btn" onclick="saveImage()">Saqlash 💾</button>
+</div>
+
+<canvas id="paintCanvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('paintCanvas');
+    const ctx = canvas.getContext('2d');
+    const colorPicker = document.getElementById('colorPicker');
+    const lineWidthInput = document.getElementById('lineWidth');
+
+    // Canvas hajmini sozlash
+    canvas.width = window.innerWidth * 0.9;
+    canvas.height = window.innerHeight * 0.75;
+
+    let drawing = false;
+
+    function startPosition(e) {
+        drawing = true;
+        draw(e);
+    }
+
+    function finishedPosition() {
+        drawing = false;
+        ctx.beginPath();
+    }
+
+    function draw(e) {
+        if (!drawing) return;
+        
+        ctx.lineWidth = lineWidthInput.value;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = colorPicker.value;
+
+        // Sichqoncha yoki sensorli ekran koordinatalari
+        const x = e.clientX || e.touches[0].clientX;
+        const y = e.clientY || e.touches[0].clientY;
+
+        ctx.lineTo(x - canvas.offsetLeft, y - canvas.offsetTop);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - canvas.offsetLeft, y - canvas.offsetTop);
+    }
+
+    // Hodisalarni tinglash
+    canvas.addEventListener('mousedown', startPosition);
+    canvas.addEventListener('mouseup', finishedPosition);
+    canvas.addEventListener('mousemove', draw);
+    
+    // Telefonlar uchun touch funksiyalari
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startPosition(e.touches[0]); });
+    canvas.addEventListener('touchend', finishedPosition);
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches[0]); });
+
+    function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function saveImage() {
+        const link = document.createElement('a');
+        link.download = 'mening-rasmim.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+</script>
+
+</body>
+</html>
